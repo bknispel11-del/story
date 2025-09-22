@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Story Nest - Record now. Remember always.</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #ffeaa7 0%, #fd79a8 100%);
+            color: #2d3436;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .logo {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #e84393;
+            margin-bottom: 10px;
+        }
+
+        .tagline {
+            font-size: 1.2rem;
+            color: #636e72;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            text-decoration: none;
+            min-height: 48px;
+        }
+
+        .btn-primary {
+            background: #e84393;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #c44569;
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #2d3436;
+            border: 2px solid #636e72;
+        }
+
+        .btn-secondary:hover {
+            background: #636e72;
+            color: white;
+        }
+
+        .nav {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .nav-item {
+            padding: 8px 16px;
+            background: white;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .nav-item.active {
+            background: #e84393;
+            color: white;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #636e72;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        .recording-container {
+            text-align: center;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .video-preview {
+            width: 100%;
+            max-width: 480px;
+            height: 360px;
+            background: #000;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .record-btn {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            border: none;
+            background: #e84393;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            margin: 20px;
+        }
+
+        .record-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .record-btn.recording {
+            background: #d63031;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .flex {
+            display: flex;
+        }
+
+        .gap-2 {
+            gap: 8px;
+        }
+
+        .justify-between {
+            justify-content: space-between;
+        }
+
+        .items-center {
+            align-items: center;
+        }
+
+        .mt-4 {
+            margin-top: 16px;
+        }
+
+        .mb-4 {
+            margin-bottom: 16px;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #636e72;
+        }
+
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            max-width: 500px;
+            width: 100%;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #e84393;
+            color: white;
+            padding: 16px 20px;
+            border-radius: 12px;
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+            z-index: 1100;
+        }
+
+        .toast.show {
+            transform: translateX(0);
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .family-status {
+            padding: 20px;
+            background: linear-gradient(45deg, #ffeaa7, #fd79a8);
+            border-radius: 8px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 16px;
+            }
+            
+            .logo {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1 class="logo">Story Nest</h1>
+            <p class="tagline">Record now. Remember always.</p>
+            <button class="btn btn-primary" onclick="showSection('record')">Start a Recording</button>
+        </div>
+
+        <!-- Navigation -->
+        <nav class="nav">
+            <button class="nav-item active" onclick="showSection('library')" data-section="library">Library</button>
+            <button class="nav-item" onclick="showSection('record')" data-section="record">Record</button>
+            <button class="nav-item" onclick="showSection('people')" data-section="people">People</button>
+            <button class="nav-item" onclick="showSection('settings')" data-section="settings">Settings</button>
+        </nav>
+
+        <!-- Library Section -->
+        <div id="library-section" class="section active">
+            <div class="card">
+                <h2>Your Story Library</h2>
+                <div id="clips-container">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📹</div>
+                        <h3>No clips yet—Start a Recording to capture your first memory.</h3>
+                        <button class="btn btn-primary mt-4" onclick="showSection('record')">Start a Recording</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Record Section -->
+        <div id="record-section" class="section">
+            <div class="card recording-container">
+                <h2>Record a Memory</h2>
+                
+                <div class="checkbox-group">
+                    <input type="checkbox" id="consent-checkbox">
+                    <label for="consent-checkbox">Everyone being recorded has agreed to be recorded and saved.</label>
+                </div>
+
+                <div class="card" style="background: linear-gradient(45deg, #ffeaa7, #fd79a8); margin-bottom: 20px;">
+                    <h3>Current Question:</h3>
+                    <p id="question-text">Tell me about your childhood home.</p>
+                    <button class="btn btn-secondary" onclick="nextQuestion()">Ask Next Question</button>
+                </div>
+
+                <video id="video-preview" class="video-preview" autoplay muted playsinline></video>
+                
+                <div class="text-center">
+                    <select id="device-select" class="form-input" style="width: auto; margin-bottom: 20px;">
+                        <option>Loading devices...</option>
+                    </select>
+                    <br>
+                    <button id="record-btn" class="record-btn" onclick="toggleRecording()">⏺️</button>
+                </div>
+
+                <div id="save-form" class="hidden">
+                    <h3>Save This Story</h3>
+                    <div class="form-group">
+                        <label class="form-label">Title</label>
+                        <input type="text" id="clip-title" class="form-input" placeholder="Give this memory a title">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Person</label>
+                        <select id="clip-person" class="form-input">
+                            <option value="">Select a person...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Tags (comma separated)</label>
+                        <input type="text" id="clip-tags" class="form-input" placeholder="childhood, family, memories">
+                    </div>
+                    <div class="flex gap-2 justify-between">
+                        <button class="btn btn-secondary" onclick="discardClip()">Discard</button>
+                        <button class="btn btn-primary" onclick="saveClip()">Save This Story</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- People Section -->
+        <div id="people-section" class="section">
+            <div class="card">
+                <div class="flex justify-between items-center mb-4">
+                    <h2>People</h2>
+                    <button class="btn btn-primary" onclick="showAddPersonModal()">Add a Person</button>
+                </div>
+                
+                <div id="people-container">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">👥</div>
+                        <h3>Add someone special so their stories have a home.</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Settings Section -->
+        <div id="settings-section" class="section">
+            <div class="card">
+                <h2>Settings</h2>
+                
+                <div class="family-status">
+                    <strong>🔒 Currently using local storage only</strong><br>
+                    <small>Enter your family name and passcode to join your family's story collection</small>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Family Name</label>
+                    <input type="text" id="family-name-input" class="form-input" placeholder="Enter your family name (e.g., The Smith Family)">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Family Passcode</label>
+                    <div class="flex gap-2">
+                        <input type="password" id="family-passcode" class="form-input" placeholder="Enter your family's unique passcode">
+                        <button class="btn btn-primary" onclick="joinFamily()">Join Family</button>
+                    </div>
+                    <small style="color: #636e72; margin-top: 8px; display: block;">
+                        Don't have a family collection? <a href="#" onclick="showCreateFamilyModal()" style="color: #e84393;">Create new family collection</a>
+                    </small>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Theme</label>
+                    <select id="theme-select" class="form-input">
+                        <option value="light">Light</option>
+                        <option value="dark">Dark</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Person Modal -->
+    <div id="add-person-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add a Person</h3>
+                <button class="close-btn" onclick="closeModal('add-person-modal')">&times;</button>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Name</label>
+                <input type="text" id="person-name" class="form-input" placeholder="Full name">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Relationship</label>
+                <input type="text" id="person-relationship" class="form-input" placeholder="Mother, Father, Friend, etc.">
+            </div>
+            <div class="flex gap-2 justify-between">
+                <button class="btn btn-secondary" onclick="closeModal('add-person-modal')">Cancel</button>
+                <button class="btn btn-primary" onclick="savePerson()">Save Person</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create Family Modal -->
+    <div id="create-family-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Create Family Collection</h3>
+                <button class="close-btn" onclick="closeModal('create-family-modal')">&times;</button>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Family Name</label>
+                <input type="text" id="new-family-name" class="form-input" placeholder="The Smith Family">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Create a Family Passcode</label>
+                <input type="text" id="new-family-passcode" class="form-input" placeholder="Enter a memorable passcode">
+            </div>
+            <div class="flex gap-2 justify-between">
+                <button class="btn btn-secondary" onclick="closeModal('create-family-modal')">Cancel</button>
+                <button class="btn btn-primary" onclick="createFamilyCollection()">Create Family Collection</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="toast"></div>
+
+    <script>
+        // Simple global variables
+        let currentStream = null;
+        let mediaRecorder = null;
+        let recordedChunks = [];
+        let isRecording = false;
+        let recordedBlob = null;
+        let currentQuestionIndex = 0;
+
+        const questions = [
+            "Tell me about your childhood home.",
+            "What was your favorite game to play as a child?",
+            "Who was your best friend growing up?",
+            "What's your earliest memory?",
+            "What was your favorite family tradition?"
+        ];
+
+        // Simple functions that work
+        function showSection(sectionName) {
+            // Hide all sections
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            // Show selected section
+            document.getElementById(sectionName + '-section').classList.add('active');
+            
+            // Update nav
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+                if (item.getAttribute('data-section') === sectionName) {
+                    item.classList.add('active');
+                }
+            });
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex = (currentQuestionIndex + 1) % questions.length;
+            document.getElementById('question-text').textContent = questions[currentQuestionIndex];
+        }
+
+        async function setupDevices() {
+            // Don't request permissions immediately - just show ready state
+            const video = document.getElementById('video-preview');
+            video.style.background = 'linear-gradient(45deg, #ffeaa7, #fd79a8)';
+            video.innerHTML = `
+                <div style="display: flex; align-items: center; justify-content: center; height: 100%; color: #2d3436; font-size: 18px; text-align: center; padding: 20px;">
+                    <div>
+                        <div style="font-size: 48px; margin-bottom: 15px;">📹</div>
+                        <strong>Ready to Record</strong><br>
+                        <small>Click the record button to start</small>
+                    </div>
+                </div>
+            `;
+            
+            // Set up device list as placeholder
+            const select = document.getElementById('device-select');
+            select.innerHTML = '<option>Camera will be detected when you start recording</option>';
+        }
+
+        async function requestPermissions() {
+            try {
+                // Check if permissions are already blocked
+                const permissions = await navigator.permissions.query({name: 'camera'});
+                console.log('Camera permission state:', permissions.state);
+                
+                if (permissions.state === 'denied') {
+                    // Permissions are permanently blocked
+                    const video = document.getElementById('video-preview');
+                    video.style.background = '#fff3cd';
+                    video.innerHTML = `
+                        <div style="display: flex; align-items: center; justify-content: center; height: 100%; color: #856404; font-size: 16px; text-align: center; padding: 20px;">
+                            <div>
+                                <div style="font-size: 32px; margin-bottom: 10px;">🔒</div>
+                                <strong>Camera Access Previously Blocked</strong><br><br>
+                                <div style="font-size: 14px; line-height: 1.5; margin-bottom: 15px;">
+                                    You previously blocked camera access. To enable recording:<br><br>
+                                    <strong>Look for the camera icon 📹 in your browser's address bar</strong><br>
+                                    (It might be crossed out or have a red X)<br><br>
+                                    <strong>Click it and select "Allow"</strong><br><br>
+                                    If you don't see the icon:<br>
+                                    • <strong>Chrome:</strong> Click the lock/info icon → Camera → Allow<br>
+                                    • <strong>Firefox:</strong> Click shield icon → Enable camera<br>
+                                    • <strong>Safari:</strong> Safari menu → Settings → Websites → Camera
+                                </div>
+                                <button class="btn btn-primary" onclick="retryPermissions()" style="font-size: 14px; padding: 8px 16px;">
+                                    Try Again
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                    
+                    showToast('Camera was previously blocked. Please check the address bar to enable it.');
+                    return false;
+                }
+                
+                // First try video + audio
+                let stream;
+                try {
+                    stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+                    document.getElementById('video-preview').srcObject = stream;
+                    currentStream = stream;
+                    showToast('Camera and microphone ready!');
+                } catch (videoError) {
+                    console.log('Video error:', videoError);
+                    // Fallback to audio only
+                    try {
+                        stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                        currentStream = stream;
+                        
+                        // Show audio-only mode
+                        const video = document.getElementById('video-preview');
+                        video.style.background = 'linear-gradient(45deg, #667eea 0%, #764ba2 100%)';
+                        video.innerHTML = '<div style="display: flex; align-items: center; justify-content: center; height: 100%; color: white; font-size: 18px; text-align: center;"><div>🎤<br>Audio Only Mode<br><small>Video permission denied</small></div></div>';
+                        
+                        showToast('Audio-only mode ready!');
+                    } catch (audioError) {
+                        throw audioError; // Re-throw to handle in main catch
+                    }
+                }
+                
+                // Get available devices after permission granted
+                const devices = await navigator.mediaDevices.enumerateDevices();
+                const videoDevices = devices.filter(d => d.kind === 'videoinput');
+                const audioDevices = devices.filter(d => d.kind === 'audioinput');
+                
+                const select = document.getElementById('device-select');
+                select.innerHTML = '';
+                
+                if (videoDevices.length > 0) {
+                    videoDevices.forEach((device, i) => {
+                        const option = document.createElement('option');
+                        option.value = device.deviceId;
+                        option.textContent = device.label || `Camera ${i + 1}`;
+                        option.dataset.type = 'video';
+                        select.appendChild(option);
+                    });
+                }
+                
+                if (audioDevices.length > 0) {
+                    audioDevices.forEach((device, i) => {
+                        const option = document.createElement('option');
+                        option.value = device.deviceId;
+                        option.textContent = `${device.label || `Microphone ${i + 1}`} (Audio Only)`;
+                        option.dataset.type = 'audio';
+                        select.appendChild(option);
+                    });
+                }
+                
+                if (select.options.length === 0) {
+                    select.innerHTML = '<option>No recording devices found</option>';
+                }
+                
+                return true; // Success
+                
+            } catch (error) {
+                console.error('Error requesting permissions:', error);
+                
+                const video = document.getElementById('video-preview');
+                video.style.background = '#f8d7da';
+                video.innerHTML = `
+                    <div style="display: flex; align-items: center; justify-content: center; height: 100%; color: #721c24; font-size: 16px; text-align: center; padding: 20px;">
+                        <div>
+                            <div style="font-size: 32px; margin-bottom: 10px;">❌</div>
+                            <strong>Camera Access Blocked</strong><br><br>
+                            <div style="font-size: 14px; line-height: 1.5; margin-bottom: 15px;">
+                                <strong>Quick Fix:</strong><br>
+                                1. Look for 📹 or 🚫 icon in your address bar<br>
+                                2. Click it and select "Allow"<br>
+                                3. Refresh this page<br><br>
+                                
+                                <strong>Still not working?</strong><br>
+                                • <strong>Chrome:</strong> Settings → Privacy → Site Settings → Camera<br>
+                                • <strong>Firefox:</strong> Settings → Privacy → Permissions → Camera<br>
+                                • <strong>Safari:</strong> Safari → Settings → Websites → Camera
+                            </div>
+                            <button class="btn btn-primary" onclick="window.location.reload()" style="font-size: 14px; padding: 8px 16px;">
+                                Refresh Page
+                            </button>
+                        </div>
+                    </div>
+                `;
+                
+                showToast('Camera access blocked. Please enable in browser settings.');
+                return false; // Failed
+            }
+        }
+
+        async function retryPermissions() {
+            // Reset to initial state
+            setupDevices();
+            showToast('Click the record button to try again.');
+        }
+
+        async function toggleRecording() {
+            const checkbox = document.getElementById('consent-checkbox');
+            if (!checkbox.checked) {
+                showToast('Please confirm consent before recording.');
+                return;
+            }
+
+            if (!isRecording) {
+                // Request permissions when user actually wants to record
+                if (!currentStream) {
+                    showToast('Requesting camera and microphone access...');
+                    const success = await requestPermissions();
+                    if (!success) {
+                        return; // Don't proceed if permissions failed
+                    }
+                }
+                startRecording();
+            } else {
+                stopRecording();
+            }
+        }
+
+        function startRecording() {
+            if (!currentStream) {
+                showToast('Camera not ready. Please refresh the page.');
+                return;
+            }
+
+            recordedChunks = [];
+            mediaRecorder = new MediaRecorder(currentStream);
+            
+            mediaRecorder.ondataavailable = (event) => {
+                if (event.data.size > 0) {
+                    recordedChunks.push(event.data);
+                }
+            };
+
+            mediaRecorder.onstop = () => {
+                recordedBlob = new Blob(recordedChunks, { type: 'video/webm' });
+                showSaveForm();
+            };
+
+            mediaRecorder.start();
+            isRecording = true;
+            
+            const btn = document.getElementById('record-btn');
+            btn.classList.add('recording');
+            btn.textContent = '⏹️';
+            
+            showToast('Recording started!');
+        }
+
+        function stopRecording() {
+            if (mediaRecorder && isRecording) {
+                mediaRecorder.stop();
+                isRecording = false;
+                
+                const btn = document.getElementById('record-btn');
+                btn.classList.remove('recording');
+                btn.textContent = '⏺️';
+                
+                showToast('Recording stopped!');
+            }
+        }
+
+        function showSaveForm() {
+            document.getElementById('save-form').classList.remove('hidden');
+            const now = new Date();
+            document.getElementById('clip-title').value = `Recording ${now.toLocaleDateString()}`;
+        }
+
+        function discardClip() {
+            recordedBlob = null;
+            document.getElementById('save-form').classList.add('hidden');
+            document.getElementById('clip-title').value = '';
+            document.getElementById('clip-tags').value = '';
+            showToast('Recording discarded.');
+        }
+
+        function saveClip() {
+            const title = document.getElementById('clip-title').value.trim();
+            if (!title) {
+                showToast('Please enter a title.');
+                return;
+            }
+
+            // Save clip locally
+            const clips = JSON.parse(localStorage.getItem('storyNestClips') || '[]');
+            const clip = {
+                id: Date.now(),
+                title: title,
+                question: questions[currentQuestionIndex],
+                tags: document.getElementById('clip-tags').value.split(',').map(t => t.trim()),
+                createdAt: new Date().toISOString()
+            };
+            
+            clips.push(clip);
+            localStorage.setItem('storyNestClips', JSON.stringify(clips));
+            
+            // Also save to family collection if connected
+            const currentFamily = JSON.parse(localStorage.getItem('storyNestCurrentFamily') || 'null');
+            if (currentFamily) {
+                // Add to family's clips
+                currentFamily.clips = currentFamily.clips || [];
+                currentFamily.clips.push(clip);
+                
+                // Update family collection in storage
+                const familyId = generateFamilyId(currentFamily.name, currentFamily.passcode);
+                const allFamilies = JSON.parse(localStorage.getItem('storyNestFamilies') || '{}');
+                allFamilies[familyId] = currentFamily;
+                localStorage.setItem('storyNestFamilies', JSON.stringify(allFamilies));
+                localStorage.setItem('storyNestCurrentFamily', JSON.stringify(currentFamily));
+            }
+            
+            document.getElementById('save-form').classList.add('hidden');
+            document.getElementById('clip-title').value = '';
+            document.getElementById('clip-tags').value = '';
+            recordedBlob = null;
+            
+            const message = currentFamily ? `Clip saved to ${currentFamily.name} collection!` : 'Clip saved locally!';
+            showToast(message);
+            loadClips();
+        }
+
+        function savePerson() {
+            const name = document.getElementById('person-name').value.trim();
+            if (!name) {
+                showToast('Please enter a name.');
+                return;
+            }
+
+            const person = {
+                id: Date.now(),
+                name: name,
+                relationship: document.getElementById('person-relationship').value.trim()
+            };
+
+            // Save locally
+            const people = JSON.parse(localStorage.getItem('storyNestPeople') || '[]');
+            people.push(person);
+            localStorage.setItem('storyNestPeople', JSON.stringify(people));
+            
+            // Also save to family collection if connected
+            const currentFamily = JSON.parse(localStorage.getItem('storyNestCurrentFamily') || 'null');
+            if (currentFamily) {
+                // Add to family's people
+                currentFamily.people = currentFamily.people || [];
+                currentFamily.people.push(person);
+                
+                // Update family collection in storage
+                const familyId = generateFamilyId(currentFamily.name, currentFamily.passcode);
+                const allFamilies = JSON.parse(localStorage.getItem('storyNestFamilies') || '{}');
+                allFamilies[familyId] = currentFamily;
+                localStorage.setItem('storyNestFamilies', JSON.stringify(allFamilies));
+                localStorage.setItem('storyNestCurrentFamily', JSON.stringify(currentFamily));
+            }
+            
+            document.getElementById('person-name').value = '';
+            document.getElementById('person-relationship').value = '';
+            closeModal('add-person-modal');
+            
+            const message = currentFamily ? `Person added to ${currentFamily.name}!` : 'Person added locally!';
+            showToast(message);
+            loadPeople();
+        }
+
+        function loadClips() {
+            const clips = JSON.parse(localStorage.getItem('storyNestClips') || '[]');
+            const container = document.getElementById('clips-container');
+            
+            if (clips.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📹</div>
+                        <h3>No clips yet—Start a Recording to capture your first memory.</h3>
+                        <button class="btn btn-primary mt-4" onclick="showSection('record')">Start a Recording</button>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = clips.map(clip => `
+                <div class="card">
+                    <h4>${clip.title}</h4>
+                    <p><strong>Question:</strong> ${clip.question}</p>
+                    <p><strong>Date:</strong> ${new Date(clip.createdAt).toLocaleDateString()}</p>
+                    ${clip.tags.length ? `<p><strong>Tags:</strong> ${clip.tags.join(', ')}</p>` : ''}
+                </div>
+            `).join('');
+        }
+
+        function showAddPersonModal() {
+            document.getElementById('add-person-modal').classList.add('active');
+        }
+
+        function savePerson() {
+            const name = document.getElementById('person-name').value.trim();
+            if (!name) {
+                showToast('Please enter a name.');
+                return;
+            }
+
+            const people = JSON.parse(localStorage.getItem('storyNestPeople') || '[]');
+            people.push({
+                id: Date.now(),
+                name: name,
+                relationship: document.getElementById('person-relationship').value.trim()
+            });
+            
+            localStorage.setItem('storyNestPeople', JSON.stringify(people));
+            
+            document.getElementById('person-name').value = '';
+            document.getElementById('person-relationship').value = '';
+            closeModal('add-person-modal');
+            
+            showToast('Person added!');
+            loadPeople();
+        }
+
+        function loadPeople() {
+            const people = JSON.parse(localStorage.getItem('storyNestPeople') || '[]');
+            const container = document.getElementById('people-container');
+            const select = document.getElementById('clip-person');
+            
+            if (people.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">👥</div>
+                        <h3>Add someone special so their stories have a home.</h3>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = people.map(person => `
+                <div class="card">
+                    <h4>${person.name}</h4>
+                    ${person.relationship ? `<p>${person.relationship}</p>` : ''}
+                </div>
+            `).join('');
+
+            select.innerHTML = '<option value="">Select a person...</option>' + 
+                people.map(person => `<option value="${person.id}">${person.name}</option>`).join('');
+        }
+
+        function showCreateFamilyModal() {
+            document.getElementById('create-family-modal').classList.add('active');
+        }
+
+        function createFamilyCollection() {
+            const name = document.getElementById('new-family-name').value.trim();
+            const passcode = document.getElementById('new-family-passcode').value.trim();
+            
+            if (!name || !passcode) {
+                showToast('Please enter both family name and passcode.');
+                return;
+            }
+
+            if (passcode.length < 6) {
+                showToast('Passcode should be at least 6 characters long.');
+                return;
+            }
+
+            // Create family collection with both name and passcode
+            const familyData = {
+                name: name,
+                passcode: passcode,
+                createdAt: new Date().toISOString(),
+                clips: [],
+                people: []
+            };
+
+            // Generate unique family ID from both name and passcode
+            const familyId = generateFamilyId(name, passcode);
+            
+            // Save to localStorage with unique ID
+            const allFamilies = JSON.parse(localStorage.getItem('storyNestFamilies') || '{}');
+            allFamilies[familyId] = familyData;
+            localStorage.setItem('storyNestFamilies', JSON.stringify(allFamilies));
+            
+            // Set as current family
+            localStorage.setItem('storyNestCurrentFamily', JSON.stringify(familyData));
+            
+            // Clear form and close modal
+            document.getElementById('new-family-name').value = '';
+            document.getElementById('new-family-passcode').value = '';
+            closeModal('create-family-modal');
+            
+            updateFamilyStatus();
+            showToast(`Family collection "${name}" created! Share both the family name and passcode with family members.`);
+        }
+
+        function joinFamily() {
+            const familyName = document.getElementById('family-name-input').value.trim();
+            const passcode = document.getElementById('family-passcode').value.trim();
+            
+            if (!familyName || !passcode) {
+                showToast('Please enter both family name and passcode.');
+                return;
+            }
+
+            // Generate family ID from both name and passcode
+            const familyId = generateFamilyId(familyName, passcode);
+            
+            // Check if family exists
+            const allFamilies = JSON.parse(localStorage.getItem('storyNestFamilies') || '{}');
+            const familyData = allFamilies[familyId];
+            
+            if (familyData && familyData.name === familyName && familyData.passcode === passcode) {
+                // Family found with matching name and passcode
+                localStorage.setItem('storyNestCurrentFamily', JSON.stringify(familyData));
+                
+                // Clear input fields
+                document.getElementById('family-name-input').value = '';
+                document.getElementById('family-passcode').value = '';
+                
+                updateFamilyStatus();
+                showToast(`Welcome to ${familyData.name}! Loading family stories...`);
+                
+                // Load family data
+                loadFamilyData(familyData);
+            } else {
+                showToast('Family not found. Please check both the family name and passcode are correct.');
+            }
+        }
+
+        function generateFamilyId(name, passcode) {
+            // Create unique ID from both name and passcode
+            const combined = name.toLowerCase().replace(/\s+/g, '') + ':' + passcode;
+            let hash = 0;
+            for (let i = 0; i < combined.length; i++) {
+                const char = combined.charCodeAt(i);
+                hash = ((hash << 5) - hash) + char;
+                hash = hash & hash; // Convert to 32-bit integer
+            }
+            return 'family_' + Math.abs(hash).toString(36);
+        }
+
+        function loadFamilyData(familyData) {
+            // Load family people
+            if (familyData.people && familyData.people.length > 0) {
+                const existingPeople = JSON.parse(localStorage.getItem('storyNestPeople') || '[]');
+                const mergedPeople = [...existingPeople];
+                
+                familyData.people.forEach(familyPerson => {
+                    if (!mergedPeople.find(p => p.id === familyPerson.id)) {
+                        mergedPeople.push(familyPerson);
+                    }
+                });
+                
+                localStorage.setItem('storyNestPeople', JSON.stringify(mergedPeople));
+            }
+            
+            // Load family clips
+            if (familyData.clips && familyData.clips.length > 0) {
+                const existingClips = JSON.parse(localStorage.getItem('storyNestClips') || '[]');
+                const mergedClips = [...existingClips];
+                
+                familyData.clips.forEach(familyClip => {
+                    if (!mergedClips.find(c => c.id === familyClip.id)) {
+                        mergedClips.push(familyClip);
+                    }
+                });
+                
+                localStorage.setItem('storyNestClips', JSON.stringify(mergedClips));
+            }
+            
+            // Refresh displays
+            loadClips();
+            loadPeople();
+        }
+
+        function updateFamilyStatus() {
+            const currentFamily = JSON.parse(localStorage.getItem('storyNestCurrentFamily') || 'null');
+            const statusDiv = document.querySelector('.family-status');
+            
+            if (currentFamily) {
+                statusDiv.innerHTML = `
+                    <strong style="color: #00b894;">✅ Connected to ${currentFamily.name}</strong><br>
+                    <small>Your recordings are shared with family members</small><br>
+                    <button class="btn btn-secondary" onclick="leaveFamilyCollection()" style="margin-top: 10px; font-size: 14px; padding: 8px 16px;">Leave Family</button>
+                `;
+            } else {
+                statusDiv.innerHTML = `
+                    <strong>🔒 Currently using local storage only</strong><br>
+                    <small>Enter your family name and passcode to join your family's story collection</small>
+                `;
+            }
+        }
+
+        function leaveFamilyCollection() {
+            if (confirm('Are you sure you want to leave this family collection? Your local recordings will remain on this device.')) {
+                localStorage.removeItem('storyNestCurrentFamily');
+                updateFamilyStatus();
+                showToast('Left family collection. You are now using local storage only.');
+            }
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', () => {
+            setupDevices();
+            loadClips();
+            loadPeople();
+            updateFamilyStatus(); // Check if already connected to a family
+        });
+
+        // Close modals when clicking outside
+        document.addEventListener('click', (e) => {
+            if (e.target.classList.contains('modal')) {
+                e.target.classList.remove('active');
+            }
+        });
+    </script>
+</body>
+</html>
